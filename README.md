@@ -16,6 +16,7 @@ Entry for the Road Safety Hackathon 2027, CoERS, IIT Madras</p>
 |---|---|
 | **Theme** | 2. Protecting Two-Wheeler Riders and Pedestrians |
 | **Stage** | Working prototype on a scaled four-wheel chassis, TRL 4 by our own assessment |
+| **Recognition** | Finalist, AICTE Productization Fellowship |
 | **Not done yet** | Fitting to a real vehicle, road approval, customers |
 | **Patent** | Indian application 202641053255, published 19 June 2026, not yet granted. Applicant: PSG Institute of Technology and Applied Research |
 | **Team** | PSG Institute of Technology and Applied Research, Coimbatore |
@@ -74,8 +75,8 @@ flowchart LR
     L[LiDAR<br/>distance] --> P
     C[Camera<br/>what it is] --> P
     W[Wheel speed and IMU<br/>own motion] --> P
-    P[Raspberry Pi 5 and AI HAT+<br/>match, track, time to collision] -->|warn| B[Light and buzzer]
-    P -->|brake| M[Raspberry Pi Pico<br/>independent brake controller]
+    P[Main computer<br/>match, track, time to collision] -->|warn| B[Light and buzzer]
+    P -->|brake| M[Independent<br/>brake controller]
     M --> D[Motor drivers<br/>brake all four wheels]
     P -. heartbeat .-> M
     H[Driver] ==>|override at any time| M
@@ -85,18 +86,16 @@ flowchart LR
 2. **Recognise.** The AI accelerator labels each object in the camera image as a person, a vehicle or another obstacle.
 3. **Match.** The main computer joins each object to its distance and closing speed.
 4. **Decide.** It compares the time to collision with the distance needed to stop, then chooses cruise, warn or brake. The safety margin is wider when the object is a person.
-5. **Act.** The Pico brakes all four wheels. It is a separate controller, and it is designed to brake by itself if the main computer is silent for 100 ms.
-
-> **Which version is this?** The first prototype, shown in February 2026, used an ultrasonic sensor and completed the detect, warn and brake sequence. The design described here replaces that sensor with LiDAR and a camera.
+5. **Act.** The brake controller brakes all four wheels. It is separate from the main computer, and it is designed to brake by itself if the main computer is silent for 100 ms.
 
 ## Setup and run
 
 > **To be added by the team:** the source code, firmware and wiring diagram are not in this repository yet. The steps below are the order of work. The exact commands will be written here together with the code.
 
 1. **Wire the parts** listed under [Data or components](#data-or-components). Fit the kill switch and fuse first.
-2. **Flash the Raspberry Pi Pico** with the motor and brake firmware.
-3. **Install the software** on the Raspberry Pi 5.
-4. **Bench check with the wheels off the ground.** Confirm that the kill switch cuts power, the buzzer sounds, and the wheels stop when the Raspberry Pi 5 is unplugged.
+2. **Flash the brake controller** with the motor and brake firmware.
+3. **Install the software** on the main computer.
+4. **Bench check with the wheels off the ground.** Confirm that the kill switch cuts power, the buzzer sounds, and the wheels stop when the main computer is unplugged.
 5. **Floor run.** Place a box ahead on a clear, dry floor. The buzzer should sound first, and then the vehicle should stop before the box.
 
 **Safety:** run it only on closed premises. Do not fit this prototype to a road vehicle. Never test with a person as the target.
@@ -124,11 +123,7 @@ This is the cost of one scaled prototype. The planned price of a kit for a real 
 
 ## Results
 
-**Shown so far:** the February 2026 prototype detected an obstacle, warned and braked in controlled conditions.
-
-| The chassis | The sensor and warning display |
-|---|---|
-| ![February 2026 prototype chassis with controller and wiring](docs/prototype-feb-2026.jpg) | ![Ultrasonic sensor held above the lit warning display](docs/warning-feb-2026.jpg) |
+**Shown so far:** a scaled prototype detects an obstacle, warns and brakes in controlled conditions.
 
 **Measured runs:** to be added. Each test is ten runs, and failed runs stay in the table.
 
@@ -154,6 +149,8 @@ This is the cost of one scaled prototype. The planned price of a kit for a real 
 | Night performance | The same runs after dark | Reported separately, with failures |
 
 **Evidence that the method works**, from other people's systems and not ours: cars with pedestrian AEB had 27% fewer pedestrian crashes in a US study, and the same study found no benefit on unlit roads at night [3]. That gap is why we use LiDAR, which supplies its own light. AEB also cut rear-end crashes by 52% in 2021 to 2023 US models [4].
+
+**Design standard:** targets follow [AIS-185](https://icat.in/wp-content/uploads/2026/05/1768220122_AIS_185_F.pdf), the Indian standard for automatic braking on cars and small goods vehicles (ARAI, September 2025). It is written for new vehicles, and no standard exists yet for a kit.
 
 **Known limits:** tested on a scaled vehicle only. Not tested in rain, in fog, on public roads or on a full-size vehicle.
 
@@ -199,5 +196,3 @@ An add-on that acts on a vehicle's brakes needs an approval route agreed with AR
 The two pictures are from our own simulated film. The film uses vehicle models by [BHP3D](https://sketchfab.com/BHP3D) (CC BY 4.0, modified), street vehicles by Open Source Robotics Foundation (CC BY 3.0, recoloured), people from Microsoft Rocketbox (MIT) and surfaces from Poly Haven (CC0).
 
 No open-source licence has been chosen for this repository yet. The method is the subject of the patent application named above.
-#   N a v S a f e  
- 
